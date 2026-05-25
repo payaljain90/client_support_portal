@@ -1,0 +1,131 @@
+{% extends 'common/base.html' %}
+{% block title %}Project Team{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <div>
+        <h4 class="mb-0">Team</h4>
+        <small class="text-muted">
+            {{ project.name }} ({{ project.project_code }})
+        </small>
+    </div>
+
+</div>
+
+<!-- SEARCH + FILTER -->
+<form method="get" class="mb-4">
+    <div class="row g-2">
+
+        <!-- SEARCH -->
+        <div class="col-md-6">
+            <input type="text" name="search"
+                   class="form-control"
+                   placeholder="Search team member..."
+                   value="{{ search_query }}">
+        </div>
+
+        <!-- ROLE FILTER -->
+        <div class="col-md-4">
+            <select name="role" class="form-select">
+                <option value="">All Roles</option>
+                <option value="DEVELOPER" {% if role_filter == 'DEVELOPER' %}selected{% endif %}>Developer</option>
+                <option value="TESTER" {% if role_filter == 'TESTER' %}selected{% endif %}>Tester</option>
+                <option value="PM" {% if role_filter == 'PM' %}selected{% endif %}>PM</option>
+                <option value="CLIENT" {% if role_filter == 'CLIENT' %}selected{% endif %}>Client</option>
+            </select>
+        </div>
+
+        <!-- APPLY -->
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Apply
+            </button>
+        </div>
+
+    </div>
+</form>
+
+<!-- TEAM LIST -->
+<div class="card shadow-sm">
+
+    <div class="card-header bg-white d-flex justify-content-between">
+        <span class="fw-semibold">Team Members</span>
+        <span class="badge bg-primary">{{ team_members|length }}</span>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            {% for member in team_members %}
+
+            <div class="col-md-4 mb-3">
+
+                <div class="border rounded p-3 d-flex gap-3 align-items-center">
+
+                    <!-- Avatar -->
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center"
+                         style="width:50px;height:50px;background:#4f46e5;">
+                        {{ member.user.first_name|first|upper }}{{ member.user.last_name|first|upper }}
+                    </div>
+
+                    <!-- Info -->
+                    <div>
+
+                        <div class="fw-semibold">
+                            {{ member.user.first_name }} {{ member.user.last_name }}
+                        </div>
+
+                        <small class="text-muted d-block">
+                            {{ member.user.email }}
+                        </small>
+
+                        <small class="text-muted d-block">
+                            📞 {{ member.user.profile.phone }}
+                        </small>
+
+                        <div class="mt-1">
+
+                            <span class="badge bg-secondary">
+                                {{ member.role }}
+                            </span>
+
+                            <span class="badge
+                                {% if member.user.profile.availability_status == 'AVAILABLE' %}bg-success
+                                {% elif member.user.profile.availability_status == 'BUSY' %}bg-warning text-dark
+                                {% else %}bg-danger{% endif %}">
+                                {{ member.user.profile.availability_status }}
+                            </span>
+
+                        </div>
+
+                        <!-- DESIGNATION -->
+                        <small class="text-muted d-block mt-1">
+                            {{ member.user.profile.designation }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+            <div class="text-muted text-center">
+                No team members found
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

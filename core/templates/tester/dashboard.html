@@ -1,0 +1,192 @@
+{% extends 'common/base.html' %}
+{% block title %}Developer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+<!-- ================= 1. TODAY'S GLANCE ================= -->
+<h5 class="mb-3">Today's Glance</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Assigned Today</h6>
+            <h4>{{ assigned_today }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Completed Today</h6>
+            <h4 class="text-success">{{ completed_today }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Due Today</h6>
+            <h4 class="text-warning">{{ due_today|length }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Overdue</h6>
+            <h4 class="text-danger">{{ overdue|length }}</h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= 2. OVERALL WORK ================= -->
+<h5 class="mb-3">Overall Work</h5>
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Total Tickets</h6>
+            <h4>{{ total_tickets }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Completed (Dev)</h6>
+            <h4 class="text-success">{{ completed }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Pending (In Progress)</h6>
+            <h4 class="text-danger">{{ pending }}</h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= 3. TICKET TABLES ================= -->
+<h5 class="mb-3">Action Required</h5>
+<div class="row mb-4">
+
+    <!-- Due Today -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Due Today</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Project</th>
+                            <th>Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in due_today_tickets %}
+                        <tr>
+                            <td>{{ t.ticket_id }}</td>
+                            <td>{{ t.title|truncatechars:25 }}</td>
+                            <td>{{ t.project.name }}</td>
+                            <td>{{ t.due_date|date:"d M" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center">No tickets</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overdue -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-danger">Overdue</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Project</th>
+                            <th>Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in overdue_tickets %}
+                        <tr>
+                            <td>{{ t.ticket_id }}</td>
+                            <td>{{ t.title|truncatechars:25 }}</td>
+                            <td>{{ t.project.name }}</td>
+                            <td class="text-danger">{{ t.due_date|date:"d M" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center">No overdue tickets</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= 4. PROJECT OVERVIEW ================= -->
+<h5 class="mb-3">Project Overview</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Active</h6>
+            <h4>{{ active_projects }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Completed</h6>
+            <h4 class="text-success">{{ completed_projects }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>On Hold</h6>
+            <h4 class="text-warning">{{ on_hold_projects }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center p-3 shadow-sm">
+            <h6>Maintenance</h6>
+            <h4 class="text-info">{{ maintenance_projects }}</h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= 5. RECENT ACTIVITY ================= -->
+<h5 class="mb-3">Recent Activity</h5>
+<div class="card shadow-sm">
+    <div class="card-body" style="max-height:300px; overflow-y:auto;">
+
+        {% for log in recent_activity %}
+            <div class="mb-2">
+                <strong>{{ log.ticket.ticket_id }}</strong> - {{ log.action }}
+                <br>
+                <small class="text-muted">
+                    {{ log.performed_by.get_full_name }} • {{ log.timestamp|date:"d M H:i" }}
+                </small>
+            </div>
+            <hr>
+        {% empty %}
+            <p class="text-muted">No activity</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+</div>
+{% endblock %}

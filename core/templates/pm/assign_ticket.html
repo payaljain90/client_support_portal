@@ -1,0 +1,87 @@
+{% extends 'common/base.html' %}
+{% block title %}Assign Ticket{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 d-flex justify-content-center">
+
+<div class="card p-4 shadow-sm" style="width: 600px; border-radius: 12px;">
+
+    <h5 class="text-center mb-3">
+        Assign Ticket: {{ ticket.ticket_id }}
+    </h5>
+
+    <!-- ================= TICKET INFO ================= -->
+    <div class="mb-3">
+
+        <p class="mb-1">
+            <b>Title:</b> {{ ticket.title }}
+        </p>
+
+        <p class="mb-1">
+            <b>Project:</b> {{ ticket.project.name }}
+        </p>
+
+        <p class="mb-2">
+            <b>Status:</b>
+            <span class="badge
+                {% if ticket.status == 'OPEN' %}bg-secondary
+                {% elif ticket.status == 'IN_PROGRESS' %}bg-primary
+                {% elif ticket.status == 'TESTING' %}bg-info
+                {% elif ticket.status == 'CLOSED' %}bg-success
+                {% elif ticket.status == 'REOPENED' %}bg-warning
+                {% elif ticket.status == 'CANCELLED' %}bg-danger
+                {% endif %}">
+                {{ ticket.get_status_display }}
+            </span>
+        </p>
+
+    </div>
+
+    <hr>
+
+    <!-- ================= FORM ================= -->
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- ROLE -->
+        <label class="form-label fw-semibold">Select Role</label>
+        <select name="role" class="form-control mb-3" id="roleSelect">
+            <option value="DEVELOPER">Developer</option>
+            <option value="TESTER">Tester</option>
+        </select>
+
+        <!-- USER -->
+        <label class="form-label fw-semibold">Select User</label>
+        <select name="user_id" class="form-control mb-3">
+
+            <optgroup label="Developers">
+                {% for dev in developers %}
+                <option value="{{ dev.id }}">
+                    {{ dev.first_name }} {{ dev.last_name }} - {{dev.profile.designation}}
+                </option>
+                {% endfor %}
+            </optgroup>
+
+            <optgroup label="Testers">
+                {% for tester in testers %}
+                <option value="{{ tester.id }}">
+                    {{ tester.first_name }} {{ tester.last_name }} - {{tester.profile.designation}}
+                </option>
+                {% endfor %}
+            </optgroup>
+
+        </select>
+
+        <!-- SUBMIT -->
+        <button class="btn btn-success w-100">
+            Assign Ticket
+        </button>
+
+    </form>
+
+</div>
+
+</div>
+
+{% endblock %}

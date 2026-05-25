@@ -1,0 +1,109 @@
+{% extends 'common/base.html' %}
+{% block title %}Edit Ticket (PM){% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card shadow-sm border-0" style="border-radius: 12px;">
+
+                <div class="card-body p-4">
+
+                    <h4 class="text-center mb-4 fw-bold">
+                        Edit Ticket - {{ ticket.ticket_id }}
+                    </h4>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- TITLE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" name="title"
+                                   value="{{ ticket.title }}"
+                                   class="form-control" required>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="4"
+                                      class="form-control"
+                                      required>{{ ticket.description }}</textarea>
+                        </div>
+
+                        <!-- TYPE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type</label>
+                            <select name="type" class="form-select" required>
+                                <option value="ISSUE" {% if ticket.type == 'ISSUE' %}selected{% endif %}>Issue</option>
+                                <option value="FEATURE" {% if ticket.type == 'FEATURE' %}selected{% endif %}>Feature</option>
+                                <option value="UPGRADE" {% if ticket.type == 'UPGRADE' %}selected{% endif %}>Upgrade</option>
+                            </select>
+                        </div>
+
+                        <!-- PRIORITY -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Priority</label>
+                            <select name="priority" class="form-select" required>
+                                <option value="LOW" {% if ticket.priority == 'LOW' %}selected{% endif %}>Low</option>
+                                <option value="MEDIUM" {% if ticket.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                                <option value="HIGH" {% if ticket.priority == 'HIGH' %}selected{% endif %}>High</option>
+                            </select>
+                        </div>
+
+                        <!-- EXPECTED DATE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Expected Due Date</label>
+                            <input type="datetime-local"
+                                   name="expected_due_date"
+                                   class="form-control"
+                                   value="{{ ticket.expected_due_date|date:'Y-m-d\\TH:i' }}">
+                        </div>
+
+                        <!-- PROJECT (READ ONLY) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Project</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ ticket.project.name }}"
+                                   readonly>
+                        </div>
+
+                        <!-- STATUS INFO (READ ONLY OPTIONAL) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Current Status</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ ticket.status }}"
+                                   readonly>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button class="btn btn-primary w-100 fw-semibold">
+                                Update Ticket
+                            </button>
+
+                            <a href="{% url 'pm_all_tickets' %}"
+                               class="btn btn-outline-secondary w-100">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

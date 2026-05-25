@@ -1,0 +1,105 @@
+{% extends 'common/base.html' %}
+
+{% block title %}All Users{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4">
+
+    <h4 class="mb-3">All Users</h4>
+
+    <!-- FILTER + SEARCH -->
+    <form method="GET" class="row mb-3">
+
+        <div class="col-md-4">
+            <input type="text" name="search" value="{{ request.GET.search }}"
+                   placeholder="Search by name/email"
+                   class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <select name="role" class="form-control">
+                <option value="">All Roles</option>
+                {% for key, val in roles %}
+                <option value="{{ key }}" {% if request.GET.role == key %}selected{% endif %}>
+                    {{ val }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Filter</button>
+        </div>
+
+    </form>
+
+    <!-- TABLE -->
+    <table class="table table-bordered table-hover">
+
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th width="200">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for profile in page_obj %}
+            <tr>
+                <td>{{ profile.user.first_name }} {{ profile.user.last_name }}</td>
+                <td>{{ profile.user.email }}</td>
+                <td>{{ profile.role }}</td>
+                <td>
+                    {% if profile.user.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="{% url 'hr_view_user' profile.user.id %}" class="btn btn-sm btn-info">View</a>
+                    <a href="{% url 'hr_edit_user' profile.user.id %}" class="btn btn-sm btn-warning">Edit</a>
+
+                    {% if profile.user.is_active %}
+                        <a href="{% url 'hr_toggle_user' profile.user.id %}" class="btn btn-sm btn-danger">Deactivate</a>
+                    {% else %}
+                        <a href="{% url 'hr_toggle_user' profile.user.id %}" class="btn btn-sm btn-success">Activate</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+    <!-- PAGINATION -->
+    <nav>
+        <ul class="pagination">
+
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'common/base.html' %}
+{% block title %}Create Project{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0" style="border-radius: 12px;">
+
+                <div class="card-body p-4">
+
+                    <h4 class="text-center mb-4 fw-bold">Create New Project</h4>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- PROJECT NAME -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Project Name</label>
+                            <input type="text" name="name" class="form-control"
+                                   placeholder="Enter project name" required>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="3" class="form-control"
+                                placeholder="Enter project description..." required></textarea>
+                        </div>
+
+                        <!-- CLIENT -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Client</label>
+                            <select name="client" class="form-select" required>
+                                <option value="">Select Client</option>
+                                {% for c in clients %}
+                              <option value="{{ c.id }}">
+                                {% if c.first_name %}
+                                    {{ c.first_name }} {{ c.last_name }}
+                                {% else %}
+                                    {{ c.username }}
+                                {% endif %}
+                              </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- BUDGET -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Budget</label>
+                            <input type="number" name="budget" class="form-control"
+                                   placeholder="Enter budget (optional)">
+                        </div>
+
+                        <!-- DATES -->
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Start Date</label>
+                                <input type="date" name="start_date" class="form-control">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Expected End Date</label>
+                                <input type="date" name="predicted_end_date" class="form-control">
+                            </div>
+
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <div class="d-grid mt-4">
+                            <button class="btn btn-primary fw-semibold">
+                                Create Project
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

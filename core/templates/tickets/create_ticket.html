@@ -1,0 +1,154 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Create Ticket{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0" style="border-radius: 12px;">
+                
+                <div class="card-body p-4">
+
+                    <h4 class="text-center mb-4 fw-bold">Create New Ticket</h4>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- PROJECT -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Project</label>
+                            <select name="project" id="project" class="form-select" required>
+                                <option value="">Select Project</option>
+                                {% for project in projects %}
+                                <option value="{{ project.id }}"
+                                    {% if selected_project_id == project.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ project.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- TITLE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   placeholder="Enter ticket title" required>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="4" class="form-control"
+                                placeholder="Describe the issue in detail..." required></textarea>
+                        </div>
+
+                        <!-- TYPE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type</label>
+                            <select name="type" class="form-select">
+                                <option value="ISSUE">Issue</option>
+                                <option value="FEATURE">Feature</option>
+                                <option value="UPGRADE">Upgrade</option>
+                            </select>
+                        </div>
+
+                        <!-- PRIORITY -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+
+                        <!-- EXPECTED DUE DATE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Expected Due Date</label>
+                            <input type="datetime-local" name="expected_due_date" class="form-control">
+                        </div>
+
+                        <!-- ASSIGN USER -->
+                        {% if request.user.profile.role == 'PM' or request.user.profile.role == 'ADMIN' %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Assign To</label>
+                            <select name="assigned_to" id="assigned_to" class="form-select">
+                                <option value="">Select project first</option>
+                            </select>
+                        </div>
+                        {% endif %}
+
+                        <!-- SUBMIT -->
+                        <div class="d-grid mt-4">
+                            <button class="btn btn-primary fw-semibold">
+                                Create Ticket
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+const projectDropdown = document.getElementById('project');
+const assignedDropdown = document.getElementById('assigned_to');
+
+function loadMembers(projectId) {
+
+    if (!assignedDropdown) return;
+
+    assignedDropdown.innerHTML = '<option>Loading...</option>';
+
+    if (!projectId) {
+        assignedDropdown.innerHTML = '<option>Select project first</option>';
+        return;
+    }
+
+    fetch(`/get-project-members/${projectId}/`)
+        .then(res => res.json())
+        .then(data => {
+
+            assignedDropdown.innerHTML = '<option value="">Assign User</option>';
+
+            if (!data.members || data.members.length === 0) {
+                assignedDropdown.innerHTML = '<option>No members available</option>';
+                return;
+            }
+
+            data.members.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.id;
+                option.textContent = `${member.name} (${member.role})`;
+                assignedDropdown.appendChild(option);
+            });
+        })
+        .catch(() => {
+            assignedDropdown.innerHTML = '<option>Error loading users</option>';
+        });
+}
+
+/* Trigger on change */
+if (projectDropdown) {
+    projectDropdown.addEventListener('change', function () {
+        loadMembers(this.value);
+    });
+}
+
+/* Auto-trigger if pre-selected */
+window.addEventListener('load', function () {
+    if (projectDropdown && projectDropdown.value) {
+        loadMembers(projectDropdown.value);
+    }
+});
+</script>
+
+{% endblock %}

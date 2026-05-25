@@ -1,0 +1,54 @@
+{% extends 'common/base.html' %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4" style="max-width: 800px; margin: auto;">
+    
+    <h4 class="fw-bold mb-3 text-center">About Portal</h4>
+
+    <p class="text-muted text-center mb-4">
+        A centralized system to manage website support and maintenance efficiently.
+    </p>
+
+    <hr>
+
+    <!-- Overview -->
+    <h6 class="fw-semibold mt-3">Overview</h6>
+    <p>
+        Client Support Portal allows clients to raise support tickets,
+        track their progress, and communicate with developers in a structured way.
+        It ensures faster issue resolution and better collaboration.
+    </p>
+
+    <!-- Features -->
+    <h6 class="fw-semibold mt-4">Key Features</h6>
+    <ul>
+        <li>Ticket creation and real-time tracking</li>
+        <li>Role-based dashboards (Client, Developer, Admin)</li>
+        <li>Comment system for communication</li>
+        <li>File attachment support</li>
+        <li>Ticket history and status tracking</li>
+    </ul>
+
+    <!-- Tech Stack -->
+    <h6 class="fw-semibold mt-4">Technology Stack</h6>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        <span class="badge bg-primary">Django</span>
+        <span class="badge bg-secondary">MySQL</span>
+        <span class="badge bg-info text-dark">Bootstrap</span>
+        <span class="badge bg-dark">HTML/CSS</span>
+    </div>
+
+    <!-- Purpose -->
+    <h6 class="fw-semibold mt-4">Purpose</h6>
+    <p>
+        This project is developed as a full-stack application to demonstrate
+        real-world ticket management workflow, including issue tracking,
+        communication, and lifecycle management.
+    </p>
+
+</div>
+
+{% endblock %}

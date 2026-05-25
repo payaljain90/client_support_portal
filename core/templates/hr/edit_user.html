@@ -1,0 +1,133 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4" style="max-width:900px; margin:auto;">
+
+    <h4 class="mb-3">Edit User</h4>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row">
+
+            <!-- LEFT -->
+            <div class="col-md-6">
+
+                <h6 class="mb-3">Personal Info</h6>
+
+                <div class="mb-3">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ user_obj.first_name }}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ user_obj.last_name }}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ user_obj.email }}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Phone</label>
+                    <input type="text" name="phone" value="{{ profile.phone }}" class="form-control">
+                </div>
+
+                {% if profile.role == 'CLIENT' %}
+                <div class="mb-3">
+                    <label>Company</label>
+                    <input type="text" name="company_name" value="{{ profile.company_name }}" class="form-control">
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-md-6">
+
+                <h6 class="mb-3">Account Info</h6>
+
+                <div class="mb-3">
+                    <label>Role</label>
+                    <input type="text" value="{{ profile.role }}" class="form-control" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label>Availability</label>
+                    <select name="availability_status" class="form-control">
+                        {% for key, val in profile.AVAILABILITY_CHOICES %}
+                        <option value="{{ key }}" {% if profile.availability_status == key %}selected{% endif %}>
+                            {{ val }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>Status</label>
+                    <input type="text"
+                           value="{% if user_obj.is_active %}Active{% else %}Inactive{% endif %}"
+                           class="form-control" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label>Joined</label>
+                    <input type="text" value="{{ user_obj.date_joined|date:'d M Y, H:i' }}" class="form-control" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label>Last Login</label>
+                    <input type="text" value="{{ user_obj.last_login|date:'d M Y, H:i' }}" class="form-control" disabled>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- COMPANY USERS -->
+        {% if profile.role != 'CLIENT' %}
+        <hr>
+
+        <h6 class="mb-3">Professional Info</h6>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <label>Designation</label>
+                <input type="text" value="{{ profile.designation }}" class="form-control" disabled>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Experience</label>
+                <input type="text" value="{{ profile.experience_years }} years" class="form-control" disabled>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label>Skills</label>
+                <select name="skills" multiple class="form-control" size="5">
+                    {% for tech in technologies %}
+                    <option value="{{ tech.id }}"
+                        {% if tech in profile.skills.all %}selected{% endif %}>
+                        {{ tech.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+        {% endif %}
+
+        <div class="text-end mt-4">
+            <a href="{% url 'hr_all_users' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

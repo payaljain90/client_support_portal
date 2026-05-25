@@ -1,0 +1,147 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center">
+    <div class="card shadow-sm p-4" style="max-width:900px; width:100%;">
+
+        <div class="text-center mb-4">
+            <h4 class="fw-bold mb-1">Profile Settings</h4>
+            <p class="text-muted small mb-0">Manage your account information</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- LEFT -->
+                <div class="col-md-6">
+
+                    <h6 class="mb-3">Personal Information</h6>
+
+                    <div class="mb-3">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" value="{{ user.email }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="phone" value="{{ profile.phone }}" class="form-control">
+                    </div>
+
+                    <!-- CLIENT ONLY -->
+                    {% if profile.role == 'CLIENT' %}
+                    <div class="mb-3">
+                        <label>Company Name</label>
+                        <input type="text" name="company_name" value="{{ profile.company_name }}" class="form-control">
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-md-6">
+
+                    <h6 class="mb-3">Account Details</h6>
+
+                    <div class="mb-3">
+                        <label>Role</label>
+                        <input type="text" value="{{ profile.role }}" class="form-control" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Availability</label>
+                        <select name="availability_status" class="form-control">
+                            {% for key, value in profile.AVAILABILITY_CHOICES %}
+                            <option value="{{ key }}" {% if profile.availability_status == key %}selected{% endif %}>
+                                {{ value }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Joined</label>
+                        <input type="text" value="{{ user.date_joined|date:'d M Y, H:i' }}" class="form-control"
+                            disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Last Login</label>
+                        <input type="text" value="{{ user.last_login|date:'d M Y, H:i' }}" class="form-control"
+                            disabled>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- COMPANY USERS -->
+            {% if profile.role != 'CLIENT' %}
+            <hr>
+
+            <h6 class="mb-3">Professional Details</h6>
+
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+                    <label>Designation</label>
+                    <input type="text" name="designation" value="{{ profile.designation }}" class="form-control" disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Experience (Years)</label>
+                    <input type="number" name="experience_years" value="{{ profile.get_total_experience }}"
+                        class="form-control" disabled>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Skills</label>
+                    <select name="skills" multiple class="form-control">
+                        {% for tech in technologies %}
+                        <option value="{{ tech.id }}" {% if tech in profile.skills.all %}selected{% endif %}>
+                            {{ tech.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- SAVE -->
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- SECURITY (SEPARATE SECTION) -->
+            <hr>
+
+            <h6 class="mb-3">Security</h6>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-shield-lock me-2"></i> Change Password
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

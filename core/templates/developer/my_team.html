@@ -1,0 +1,175 @@
+{% extends 'common/base.html' %}
+{% block title %}My Team{% endblock %}
+
+{% block content %}
+
+<h4 class="mb-4">Team</h4>
+
+<!-- COMBINED FILTER FORM -->
+<form method="get" class="mb-4">
+    <div class="row g-2">
+
+        <!-- PROJECT DROPDOWN -->
+        <div class="col-md-3">
+            <select name="project_id" class="form-select" onchange="this.form.submit()">
+                {% for project in projects %}
+                <option value="{{ project.id }}"
+                    {% if selected_project and project.id == selected_project.id %}selected{% endif %}>
+                    {{ project.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="col-md-3">
+            <input type="text" name="search" class="form-control"
+                   placeholder="🔍 Search team member..."
+                   value="{{ search_query }}">
+        </div>
+
+        <!-- ROLE FILTER -->
+        <div class="col-md-3">
+            <select name="role" class="form-select">
+                <option value="">All Roles</option>
+                <option value="DEVELOPER" {% if role_filter == 'DEVELOPER' %}selected{% endif %}>Developer</option>
+                <option value="TESTER" {% if role_filter == 'TESTER' %}selected{% endif %}>Tester</option>
+                <option value="PM" {% if role_filter == 'PM' %}selected{% endif %}>Project Manager</option>
+                <option value="CLIENT" {% if role_filter == 'CLIENT' %}selected{% endif %}>Client</option>
+            </select>
+        </div>
+
+        <!-- APPLY -->
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Apply
+            </button>
+        </div>
+
+        <!-- RESET -->
+        <div class="col-md-1">
+            <a href="{% url 'dev_my_team' %}" class="btn btn-outline-secondary w-100">
+                Reset
+            </a>
+        </div>
+
+    </div>
+</form>
+
+{% if selected_project %}
+
+<!-- PROJECT HEADER -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h5 class="fw-semibold mb-1">
+            {{ selected_project.name }}
+        </h5>
+
+        <small class="text-muted d-block mb-2">
+            Code: {{ selected_project.project_code }}
+        </small>
+
+        <!-- DATES -->
+        <div class="d-flex gap-4 flex-wrap">
+
+            <span>
+                <strong>Start:</strong> 
+                {{ selected_project.start_date|default:"-" }}
+            </span>
+
+            {% if selected_project.status == 'COMPLETED' %}
+            <span>
+                <strong>Completed:</strong> 
+                {{ selected_project.actual_end_date|default:"-" }}
+            </span>
+            {% else %}
+            <span>
+                <strong>Expected:</strong> 
+                {{ selected_project.predicted_end_date|default:"-" }}
+            </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+<!-- TEAM MEMBERS -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <span class="fw-semibold">Team Members</span>
+        <span class="badge bg-primary">{{ team_members|length }}</span>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+
+            {% for member in team_members %}
+            <div class="col-md-4 mb-3">
+                <div class="border rounded p-3 d-flex align-items-center gap-3">
+
+                    <!-- Avatar -->
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white"
+                         style="width: 50px; height: 50px;
+                         background: linear-gradient(135deg, #3b82f6, #6366f1);">
+                        {{ member.user.first_name|first|upper }}{{ member.user.last_name|first|upper }}
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-grow-1">
+
+                        <div class="fw-semibold">
+                            {{ member.user.first_name }} {{ member.user.last_name }}
+                        </div>
+
+                        <!-- PHONE -->
+                        <small class="d-block">
+                            📞 {{ member.user.profile.phone }}
+                        </small>
+
+                        <!-- EMAIL -->
+                        <small class="text-muted d-block">
+                            {{ member.user.email }}
+                        </small>
+
+                        <!-- ROLE -->
+                        <span class="badge 
+                            {% if member.role == 'PM' %}bg-dark
+                            {% elif member.role == 'DEVELOPER' %}bg-primary
+                            {% elif member.role == 'TESTER' %}bg-warning text-dark
+                            {% elif member.role == 'CLIENT' %}bg-success
+                            {% endif %}
+                        ">
+                            {{ member.role }}
+                        </span>
+
+                        <!-- AVAILABILITY -->
+                        <span class="badge ms-1
+                            {% if member.user.profile.availability_status == 'AVAILABLE' %}bg-success
+                            {% elif member.user.profile.availability_status == 'BUSY' %}bg-warning text-dark
+                            {% elif member.user.profile.availability_status == 'ON_LEAVE' %}bg-danger
+                            {% endif %}
+                        ">
+                            {{ member.user.profile.availability_status }}
+                        </span>
+
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+{% else %}
+
+<div class="text-center text-muted">
+    No project selected
+</div>
+
+{% endif %}
+
+{% endblock %}

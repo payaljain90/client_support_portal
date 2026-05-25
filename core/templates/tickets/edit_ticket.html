@@ -1,0 +1,99 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Edit Ticket{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0" style="border-radius: 12px;">
+                
+                <div class="card-body p-4">
+
+                    <h4 class="text-center mb-4 fw-bold">
+                        Edit Ticket - {{ ticket.ticket_id }}
+                    </h4>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- PROJECT (READ ONLY) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Project</label>
+                            <input type="text" class="form-control"
+                                   value="{{ ticket.project.name }}" disabled>
+                        </div>
+
+                        <!-- TITLE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   value="{{ ticket.title }}" required>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="4"
+                                class="form-control">{{ ticket.description }}</textarea>
+                        </div>
+
+                        <!-- TYPE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type</label>
+                            <select name="type" class="form-select">
+                                {% for value, label in ticket.TYPE_CHOICES %}
+                                <option value="{{ value }}"
+                                    {% if ticket.type == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- PRIORITY -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Priority</label>
+                            <select name="priority" class="form-select">
+                                {% for value, label in ticket.PRIORITY_CHOICES %}
+                                <option value="{{ value }}"
+                                    {% if ticket.priority == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- EXPECTED DUE DATE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Expected Due Date</label>
+                            <input type="datetime-local"
+                                   name="expected_due_date"
+                                   class="form-control"
+                                   value="{{ ticket.expected_due_date|date:'Y-m-d\\TH:i' }}">
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'view_ticket' ticket.ticket_id %}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <button class="btn btn-primary fw-semibold">
+                                Update Ticket
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

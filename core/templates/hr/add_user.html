@@ -1,0 +1,154 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Add User{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center">
+    <div class="card shadow-sm p-4" style="max-width:900px; width:100%;">
+
+        <!-- HEADER -->
+        <div class="text-center mb-4">
+            <h4 class="fw-bold">Add New User</h4>
+            <p class="text-muted small">Create account and send password setup email</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- LEFT -->
+                <div class="col-md-6">
+
+                    <h6 class="mb-3">Basic Info</h6>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control">
+                    </div>
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-md-6">
+
+                    <h6 class="mb-3">Role Info</h6>
+
+                    <div class="mb-3">
+                        <label>Role</label>
+                        <select name="role" id="role" class="form-control" required>
+                            <option value="">Select Role</option>
+                            <option value="CLIENT">Client</option>
+                            <option value="DEVELOPER">Developer</option>
+                            <option value="TESTER">Tester</option>
+                            <option value="PM">Project Manager</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="HR">HR</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Availability</label>
+                        <select name="availability_status" class="form-control">
+                            <option value="AVAILABLE">Available</option>
+                            <option value="BUSY">Busy</option>
+                            <option value="ON_LEAVE">On Leave</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CLIENT FIELDS -->
+            <div id="client-fields" style="display:none;">
+                <hr>
+                <h6 class="mb-3">Client Details</h6>
+
+                <div class="mb-3">
+                    <label>Company Name</label>
+                    <input type="text" name="company_name" class="form-control">
+                </div>
+            </div>
+
+            <!-- COMPANY USERS -->
+            <div id="company-fields" style="display:none;">
+                <hr>
+                <h6 class="mb-3">Professional Details</h6>
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label>Designation</label>
+                        <input type="text" name="designation" class="form-control">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label>Experience (Years)</label>
+                        <input type="number" name="experience_years" class="form-control">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label>Skills</label>
+                        <select name="skills" multiple class="form-control">
+                            {% for tech in technologies %}
+                                <option value="{{ tech.id }}">{{ tech.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    Create User
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+    const roleSelect = document.getElementById('role');
+    const clientFields = document.getElementById('client-fields');
+    const companyFields = document.getElementById('company-fields');
+
+    roleSelect.addEventListener('change', function () {
+
+        const role = this.value;
+
+        if (role === 'CLIENT') {
+            clientFields.style.display = 'block';
+            companyFields.style.display = 'none';
+        } else if (role) {
+            clientFields.style.display = 'none';
+            companyFields.style.display = 'block';
+        } else {
+            clientFields.style.display = 'none';
+            companyFields.style.display = 'none';
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends 'common/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Admin Dashboard</h4>
+        <small class="text-muted">System overview & quick actions</small>
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="d-flex flex-wrap gap-3 mb-4">
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>Total Tickets</small>
+        <h3>{{ total_tickets }}</h3>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>Open Tickets</small>
+        <h3 class="text-danger">{{ open_tickets }}</h3>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>In Progress</small>
+        <h3 class="text-warning">{{ in_progress_tickets }}</h3>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>Overdue Tickets</small>
+        <h3 class="text-danger">{{ overdue_tickets }}</h3>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>Total Clients</small>
+        <h3>{{ total_clients }}</h3>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm">
+        <small>Total Developers</small>
+        <h3>{{ total_developers }}</h3>
+    </div>
+
+</div>
+
+<!-- TODAY ACTIVITY -->
+<div class="d-flex gap-3 mb-4 flex-wrap">
+
+    <div class="card p-3 shadow-sm text-center flex-fill">
+        <small>Created Today</small>
+        <h4>{{ created_today }}</h4>
+    </div>
+
+    <div class="card p-3 shadow-sm text-center flex-fill">
+        <small>Assigned Today</small>
+        <h4>{{ assigned_today }}</h4>
+    </div>
+
+    <div class="card p-3 shadow-sm text-center flex-fill">
+        <small>Reopened Today</small>
+        <h4>{{ reopened_today }}</h4>
+    </div>
+
+    <div class="card p-3 shadow-sm text-center flex-fill">
+        <small>Closed Today</small>
+        <h4>{{ closed_today }}</h4>
+    </div>
+
+</div>
+
+<!-- DEVELOPER WORKLOAD -->
+<div class="card p-4 shadow-sm mb-4">
+    <h5 class="fw-semibold mb-3">Developer Workload</h5>
+
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Developer</th>
+                <th>Assigned</th>
+                <th>Assigned Today</th>
+                <th>In Progress</th>
+                <th>Resolved Today</th>
+                <th>Total Resolved</th>
+                <th>Pending</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dev in developer_workload %}
+            <tr>
+                <td>{{ dev.developer }}</td>
+                <td>{{ dev.assigned }}</td>
+                <td>{{ dev.assigned_today }}</td>
+                <td>{{ dev.in_progress }}</td>
+                <td>{{ dev.resolved_today }}</td>
+                <td>{{ dev.total_resolved }}</td>
+                <td>{{ dev.pending }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- RECENT TICKETS -->
+<div class="card p-4 shadow-sm mb-4">
+    <h5 class="fw-semibold mb-3">Recent Tickets</h5>
+
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Client</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Due Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for t in recent_tickets %}
+            <tr>
+                <td>
+                    <a href="{% url 'view_ticket_detail' t.ticket_id %}">{{ t.ticket_id }}</a>
+                </td>
+                <td>{{ t.title }}</td>
+                <td>{{ t.client.first_name }} {{ t.client.last_name }}</td>
+                <td>{{ t.priority }}</td>
+                <td>{{ t.status }}</td>
+
+                <td>
+                    {% if t.assigned_to %}
+                        {{ t.assigned_to.first_name }} {{ t.assigned_to.last_name }}
+                    {% else %}
+                        <span class="text-muted">Unassigned</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ t.due_date|date:"d M" }}
+                    {% if t.is_overdue %}
+                        <span class="badge bg-danger">Overdue</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if not t.assigned_to or t.status == 'REOPENED' %}
+                    <form method="POST" action="{% url 'assign_ticket' t.ticket_id %}">
+                        {% csrf_token %}
+                        <select name="assigned_to" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                            <option disabled selected>Assign</option>
+                            {% for dev in developer_workload %}
+                                <option value="{{ dev.developer_id }}">{{ dev.developer }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'change_ticket_status' t.ticket_id %}">
+                        {% csrf_token %}
+                        <select name="status" class="form-select form-select-sm w-auto mt-1" onchange="this.form.submit()">
+                            <option disabled selected>{{ t.status }}</option>
+
+                            {% if t.status == "OPEN" or t.status == "REOPENED" %}
+                                <option value="ASSIGNED">ASSIGNED</option>
+                            {% endif %}
+                            {% if t.status == "ASSIGNED" %}
+                                <option value="IN_PROGRESS">IN PROGRESS</option>
+                            {% endif %}
+                            {% if t.status == "IN_PROGRESS" %}
+                                <option value="RESOLVED">RESOLVED</option>
+                            {% endif %}
+                            {% if t.status == "RESOLVED" %}
+                                <option value="CLOSED">CLOSED</option>
+                            {% endif %}
+                            {% if t.status == "CLOSED" %}
+                                <option value="REOPENED">REOPENED</option>
+                            {% endif %}
+                        </select>
+                    </form>
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

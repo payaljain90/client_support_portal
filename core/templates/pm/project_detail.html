@@ -1,0 +1,331 @@
+{% extends 'common/base.html' %}
+{% block title %}Project Detail (PM){% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- ================= HEADER ================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <div>
+        <h4 class="mb-0">{{ project.name }}</h4>
+        <small class="text-muted">{{ project.project_code }}</small>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <!-- ✅ ADD MEMBERS -->
+        <a href="{% url 'add_project_members' project.id %}" class="btn btn-primary btn-sm">
+            + Add Members
+        </a>
+
+        <!-- 🆕 CREATE TICKET BUTTON -->
+        <a href="{% url 'pm_create_ticket' project.id %}" class="btn btn-warning btn-sm">
+            + Create Ticket
+        </a>
+
+        <a href="{% url 'pm_project_tickets' project.id %}" class="btn btn-outline-success btn-sm">
+            Tickets
+        </a>
+
+        <a href="{% url 'pm_project_team' project.id %}" class="btn btn-outline-info btn-sm">
+            Team
+        </a>
+
+    </div>
+
+</div>
+
+<!-- ================= PROJECT INFO ================= -->
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <p class="text-muted mb-3">
+            {{ project.description }}
+        </p>
+
+        <div class="d-flex gap-4 flex-wrap">
+
+            <div>
+                <strong>Status:</strong>
+                <span class="badge
+                {% if project.status == 'ACTIVE' %}bg-success
+                {% elif project.status == 'ON_HOLD' %}bg-warning
+                {% elif project.status == 'COMPLETED' %}bg-primary
+                {% elif project.status == 'CANCELLED' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                    {{ project.get_status_display }}
+                </span>
+            </div>
+
+            <div>
+                <strong>Phase:</strong>
+                <span class="badge bg-dark">
+                    {{ project.get_phase_display }}
+                </span>
+            </div>
+
+            <div>
+                <strong>Client:</strong>
+                {{ project.client.first_name }} {{ project.client.last_name }}
+            </div>
+
+            <div>
+                <strong>Budget:</strong>
+                ₹{{ project.budget|default:"0" }}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= TIMELINE ================= -->
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <strong>Timeline</strong>
+    </div>
+
+    <div class="card-body d-flex justify-content-between text-center flex-wrap">
+
+        <div class="flex-fill">
+            <div class="text-muted small">Start</div>
+            <div class="fw-semibold">{{ project.start_date|default:"-" }}</div>
+        </div>
+
+        <div class="flex-fill">
+            <div class="text-muted small">Expected</div>
+            <div class="fw-semibold">{{ project.predicted_end_date|default:"-" }}</div>
+        </div>
+
+        <div class="flex-fill">
+            <div class="text-muted small">Actual</div>
+            <div class="fw-semibold">
+                {{ project.actual_end_date|default:"Not Completed" }}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= STATS ================= -->
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Total Tickets</h6>
+            <h4>{{ total_tickets }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Open</h6>
+            <h4 class="text-primary">{{ open_tickets }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Completed</h6>
+            <h4 class="text-success">{{ completed }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Pending</h6>
+            <h4 class="text-danger">{{ pending }}</h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= CLIENT STATS ================= -->
+
+<div class="row mb-4">
+
+    <h6 class="mb-2">Client Tickets</h6>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Total</h6>
+            <h5>{{ client_total }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Open</h6>
+            <h5 class="text-primary">{{ client_open }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Completed</h6>
+            <h5 class="text-success">{{ client_completed }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Pending</h6>
+            <h5 class="text-danger">{{ client_pending }}</h5>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= PM STATS ================= -->
+
+<div class="row mb-4">
+
+    <h6 class="mb-2">PM Tickets</h6>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Total</h6>
+            <h5>{{ pm_total }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Open</h6>
+            <h5 class="text-primary">{{ pm_open }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Completed</h6>
+            <h5 class="text-success">{{ pm_completed }}</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-2 text-center shadow-sm">
+            <h6>Pending</h6>
+            <h5 class="text-danger">{{ pm_pending }}</h5>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= TECHNOLOGIES ================= -->
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <strong>Technologies</strong>
+    </div>
+
+    <div class="card-body">
+        {% for tech in technologies %}
+            <span class="badge bg-dark me-2 mb-2">
+                {{ tech.technology.name }}
+            </span>
+        {% empty %}
+            <span class="text-muted">No technologies assigned</span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ================= TEAM ================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header d-flex justify-content-between bg-white">
+        <strong>Team Members</strong>
+        <a href="{% url 'add_project_members' project.id %}" class="btn btn-sm btn-outline-primary">
+            Manage Team
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            {% for m in project.memberships.all %}
+
+            <div class="col-md-4 mb-3">
+                <div class="border rounded p-3">
+
+                    <div class="fw-semibold">
+                        {{ m.user.first_name }} {{ m.user.last_name }}
+                    </div>
+
+                    <div class="text-muted small">
+                        {{ m.user.profile.phone }}
+                    </div>
+
+                    <div class="text-muted small">
+                        {{ m.user.email }}
+                    </div>
+
+                    <div class="mt-2 d-flex justify-content-between">
+
+                        <span class="badge bg-secondary">
+                            {{ m.role }}
+                        </span>
+
+                        <small class="text-muted">
+                            {{ m.user.profile.designation }}
+                        </small>
+
+                    </div>
+
+                </div>
+            </div>
+
+            {% empty %}
+                <p class="text-muted">No team members yet</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= ACTIVITY ================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-white">
+        <strong>Project Activity</strong>
+    </div>
+
+    <div class="card-body" style="max-height:250px; overflow-y:auto;">
+
+        {% for log in project_history %}
+            <div class="border-bottom py-2 small">
+
+                <div class="fw-semibold">
+                    {{ log.action }}
+                </div>
+
+                <div class="text-muted">
+                    {{ log.old_value }} → {{ log.new_value }}
+                </div>
+
+                <div class="text-muted small">
+                    By {{ log.performed_by.first_name }} {{ log.performed_by.last_name }}
+                    • {{ log.timestamp|date:"d M Y H:i" }}
+                </div>
+
+            </div>
+        {% empty %}
+            <p class="text-muted">No activity found</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

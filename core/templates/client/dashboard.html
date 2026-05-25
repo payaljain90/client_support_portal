@@ -1,0 +1,284 @@
+{% extends 'common/base.html' %}
+{% block title %}Client Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ================= HEADER ================= -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h4 class="fw-bold mb-0">Client Dashboard</h4>
+        <small class="text-muted">Overview of your projects & tickets</small>
+    </div>
+
+    <a href="{% url 'create_ticket' %}" class="btn btn-primary">
+        + Create Ticket
+    </a>
+
+</div>
+
+<!-- ================= TODAY'S GLANCE ================= -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm border-0">
+            <small class="text-muted">Tickets Raised Today</small>
+            <h3 class="fw-bold">{{ today_created }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm border-0">
+            <small class="text-muted">Tickets Closed Today</small>
+            <h3 class="fw-bold text-success">{{ today_closed }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm border-0">
+            <small class="text-muted">Due Today</small>
+            <h3 class="fw-bold text-warning">{{ today_due }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= TICKET SUMMARY ================= -->
+<div class="d-flex flex-wrap gap-3 mb-4">
+
+    <div class="card p-3 flex-fill shadow-sm border-0">
+        <small>Total</small>
+        <h4>{{ total_tickets }}</h4>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm border-0">
+        <small>Open</small>
+        <h4 class="text-danger">{{ open_tickets }}</h4>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm border-0">
+        <small>In Progress</small>
+        <h4 class="text-warning">{{ in_progress }}</h4>
+    </div>
+
+    <div class="card p-3 flex-fill shadow-sm border-0">
+        <small>Closed</small>
+        <h4 class="text-success">{{ closed }}</h4>
+    </div>
+
+</div>
+
+<!-- ================= RECENT TICKETS ================= -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <h5 class="mb-0">Recent Tickets</h5>
+        <a href="{% url 'created_tickets' %}" class="text-primary small">View All</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Project</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Type</th>
+                    <th>Due Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for t in recent_tickets %}
+                <tr>
+
+                    <!-- ID -->
+                    <td>
+                        <a href="{% url 'view_ticket' t.ticket_id %}" class="fw-semibold text-primary text-decoration-none">
+                            {{ t.ticket_id }}
+                        </a>
+                    </td>
+
+                    <!-- Project -->
+                    <td>{{ t.project.project_code }}</td>
+
+                    <!-- Title -->
+                    <td>{{ t.title }}</td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if t.status == 'OPEN' %}
+                            <span class="text-danger">OPEN</span>
+                        {% elif t.status == 'IN_PROGRESS' %}
+                            <span class="text-warning">IN_PROGRESS</span>
+                        {% elif t.status == 'TESTING' %}
+                            <span class="text-info">TESTING</span>
+                        {% elif t.status == 'CLOSED' %}
+                            <span class="text-success">CLOSED</span>
+                        {% else %}
+                            <span class="text-secondary">{{ t.status }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Priority -->
+                    <td>
+                        {% if t.priority == 'HIGH' %}
+                            <span class="text-danger">HIGH</span>
+                        {% elif t.priority == 'MEDIUM' %}
+                            <span class="text-warning">MEDIUM</span>
+                        {% else %}
+                            <span class="text-success">LOW</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Type -->
+                    <td>{{ t.type }}</td>
+
+                    <!-- Due Date -->
+                    <td>
+                        {{ t.due_date|date:"d M Y"|default:"-" }}
+                    </td>
+
+                    <!-- Action -->
+                    <td>
+                        <a href="{% url 'view_ticket' t.ticket_id %}" class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">
+                        No recent tickets
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- ================= PROJECTS ================= -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <h5 class="mb-0">Projects</h5>
+        <a href="{% url 'projects_lists' %}" class="text-primary small">View All</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Phase</th>
+                    <th>Due Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for p in projects %}
+                <tr>
+
+                    <!-- Code -->
+                    <td class="fw-semibold">{{ p.project_code }}</td>
+
+                    <!-- Name -->
+                    <td>{{ p.name }}</td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if p.status == 'ACTIVE' %}
+                            <span class="text-success">ACTIVE</span>
+                        {% elif p.status == 'NOT_STARTED' %}
+                            <span class="text-secondary">NOT STARTED</span>
+                        {% elif p.status == 'ON_HOLD' %}
+                            <span class="text-warning">ON HOLD</span>
+                        {% elif p.status == 'COMPLETED' %}
+                            <span class="text-primary">COMPLETED</span>
+                        {% else %}
+                            <span class="text-danger">{{ p.status }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Phase -->
+                    <td>{{ p.phase|default:"-" }}</td>
+
+                    <!-- Due Date -->
+                    <td>
+                        {{ p.predicted_end_date|date:"d M Y"|default:"-" }}
+                    </td>
+
+                    <!-- Action -->
+                    <td>
+                        <a href="{% url 'project_detail' p.id %}" class="btn btn-sm btn-outline-dark">
+                            View
+                        </a>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-3">
+                        No projects
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- ================= ACTIVITY ================= -->
+<div class="card shadow-sm border-0">
+
+    <div class="p-3">
+        <h5 class="mb-0">Recent Activity</h5>
+    </div>
+
+    <div class="p-3">
+
+        {% for a in ticket_activity %}
+            <div class="mb-2">
+                <b>{{ a.action }}</b>
+                - Ticket {{ a.ticket.ticket_id }}
+                <small class="text-muted d-block">
+                    {{ a.performed_by.first_name }} {{ a.performed_by.last_name }}
+                    • {{ a.timestamp|date:"d M Y H:i" }}
+                </small>
+            </div>
+        {% endfor %}
+
+        {% for a in project_activity %}
+            <div class="mb-2">
+                <b>{{ a.action }}</b>
+                - Project {{ a.project.project_code }}
+                <small class="text-muted d-block">
+                    {{ a.performed_by.first_name }} {{ a.performed_by.last_name }}
+                    • {{ a.timestamp|date:"d M Y H:i" }}
+                </small>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

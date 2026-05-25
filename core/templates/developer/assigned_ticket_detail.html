@@ -1,0 +1,219 @@
+{% extends 'common/base.html' %}
+{% block title %}Ticket Detail{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- ================= HEADER ================= -->
+
+<div class="card shadow-sm mb-3">
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center">
+
+
+<!-- LEFT -->
+<div>
+    <h5>{{ ticket.ticket_id }} - {{ ticket.title }}</h5>
+    <small class="text-muted">{{ ticket.project.name }}</small>
+</div>
+
+<!-- RIGHT -->
+<div class="d-flex align-items-center gap-2">
+    
+    <!-- MARK DONE BUTTON -->
+    <a href="{% url 'dev_mark_ticket_done' ticket.ticket_id %}"
+       class="btn btn-sm btn-success
+       {% if ticket.status != 'IN_PROGRESS' or ticket.dev_completed %}disabled{% endif %}">
+       Done
+    </a>
+
+</div>
+
+
+</div>
+
+<p class="mt-3">{{ ticket.description }}</p>
+
+<!-- ================= INFO ================= -->
+
+<div class="row mt-3">
+
+
+<!-- STATUS -->
+<div class="col-md-3">
+    <b>Status:</b>
+    <span class="badge 
+    {% if ticket.status == 'IN_PROGRESS' %}bg-primary
+    {% elif ticket.status == 'TESTING' %}bg-warning
+    {% elif ticket.status == 'CLOSED' %}bg-success
+    {% endif %}">
+    {{ ticket.get_status_display }}
+    </span>
+
+     <!-- DEV COMPLETED -->
+    {% if ticket.dev_completed %}
+    <span class="badge bg-info">Dev Completed</span>
+    {% endif %}
+</div>
+
+<!-- PRIORITY -->
+<div class="col-md-3">
+    <b>Priority:</b>
+    <span class="badge 
+    {% if ticket.priority == 'LOW' %}bg-success
+    {% elif ticket.priority == 'MEDIUM' %}bg-warning
+    {% elif ticket.priority == 'HIGH' %}bg-danger
+    {% endif %}">
+    {{ ticket.get_priority_display }}
+    </span>
+</div>
+
+<!-- EXPECTED -->
+<div class="col-md-3">
+    <b>Expected:</b> 
+    {{ ticket.expected_due_date|date:"d M Y"|default:"-" }}
+</div>
+
+<!-- ACTUAL COMPLETION -->
+<div class="col-md-3">
+    <b>Actual Completion:</b>
+
+    {% if ticket.status == 'CLOSED' and ticket.due_date %}
+        {{ ticket.due_date|date:"d M Y" }}
+
+        {% if ticket.expected_due_date and ticket.due_date > ticket.expected_due_date %}
+            <span class="text-danger">(Delayed)</span>
+        {% endif %}
+
+    {% elif ticket.dev_completed %}
+        <span class="text-info">Dev Done (Pending Review)</span>
+
+    {% else %}
+        -
+    {% endif %}
+</div>
+
+
+</div>
+
+<!-- CREATED BY -->
+
+<div class="row mt-3">
+    <div class="col-md-3">
+        <b>Created By:</b> 
+        {% if ticket.created_by.first_name %}
+            {{ ticket.created_by.first_name }} {{ ticket.created_by.last_name }} - {{ ticket.created_by.profile.role }}
+        {% else %}
+            {{ ticket.created_by.username }}
+        {% endif %}
+    </div>
+</div>
+
+</div>
+</div>
+
+<!-- ================= COMMENTS ================= -->
+
+<div class="card shadow-sm mb-3">
+<div class="card-header"><b>Discussion</b></div>
+
+<div class="card-body" style="max-height: 250px; overflow-y:auto;">
+{% for comment in comments %}
+<div class="mb-2">
+    <b>
+        {% if comment.user.first_name %}
+            {{ comment.user.first_name }} {{ comment.user.last_name }}
+        {% else %}
+            {{ comment.user.username }}
+        {% endif %}
+    </b>
+    <small class="text-muted">{{ comment.created_at|date:"d M Y H:i" }}</small>
+
+<div class="border rounded p-2 mt-1">
+    {{ comment.comment_text }}
+</div>
+
+
+</div>
+{% empty %}
+<p class="text-muted">No discussion yet</p>
+{% endfor %}
+</div>
+
+<div class="card-footer">
+<form method="POST">
+{% csrf_token %}
+<div class="d-flex gap-2">
+<textarea name="comment" class="form-control" rows="2" placeholder="Write a comment..."></textarea>
+<button class="btn btn-primary">Send</button>
+</div>
+</form>
+</div>
+
+</div>
+
+<!-- ================= ATTACHMENTS ================= -->
+
+<div class="card shadow-sm mb-3">
+<div class="card-header"><b>Attachments</b></div>
+
+<div class="card-body">
+{% for file in attachments %}
+<div class="mb-2">
+<a href="{{ file.file.url }}" target="_blank">{{ file.file.name }}</a>
+</div>
+{% empty %}
+<p class="text-muted">No files uploaded</p>
+{% endfor %}
+</div>
+
+<div class="card-footer">
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="d-flex gap-2">
+<input type="file" name="file" class="form-control">
+<button class="btn btn-success">Upload</button>
+</div>
+</form>
+</div>
+
+</div>
+
+<!-- ================= ACTIVITY ================= -->
+
+<div class="card shadow-sm">
+<div class="card-header"><b>Activity</b></div>
+
+<div class="card-body" style="max-height:200px; overflow-y:auto;">
+{% for h in history %}
+<div class="mb-2">
+<b>{{ h.get_action_display }}</b>
+
+<small class="text-muted">
+by 
+{% if h.performed_by.first_name %}
+    {{ h.performed_by.first_name }} {{ h.performed_by.last_name }} - {{ h.performed_by.profile.role }}
+{% else %}
+    {{ h.performed_by.username }}
+{% endif %}
+on {{ h.timestamp|date:"d M Y H:i" }}
+</small>
+
+{% if h.new_value %}
+
+<div class="text-muted">{{ h.new_value }}</div>
+{% endif %}
+</div>
+<hr>
+{% empty %}
+<p class="text-muted">No activity</p>
+{% endfor %}
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

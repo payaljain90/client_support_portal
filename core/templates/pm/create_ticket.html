@@ -1,0 +1,88 @@
+{% extends 'common/base.html' %}
+{% block title %}Create Ticket (PM){% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card shadow-sm border-0" style="border-radius: 12px;">
+
+                <div class="card-body p-4">
+
+                    <h4 class="text-center mb-4 fw-bold">
+                        Create Ticket - {{ project.name }}
+                    </h4>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- TITLE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   placeholder="Enter ticket title" required>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="4"
+                                      class="form-control"
+                                      placeholder="Describe the issue..." required></textarea>
+                        </div>
+
+                        <!-- TYPE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type</label>
+                            <select name="type" class="form-select" required>
+                                <option value="ISSUE">Issue</option>
+                                <option value="FEATURE">Feature</option>
+                                <option value="UPGRADE">Upgrade</option>
+                            </select>
+                        </div>
+
+                        <!-- PRIORITY -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Priority</label>
+                            <select name="priority" class="form-select" required>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+
+                        <!-- EXPECTED DATE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Expected Due Date</label>
+                            <input type="datetime-local" name="expected_due_date"
+                                   class="form-control">
+                        </div>
+
+                        <!-- PROJECT (READ ONLY) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Project</label>
+                            <input type="text" class="form-control"
+                                   value="{{ project.name }}" readonly>
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <div class="d-grid mt-4">
+                            <button class="btn btn-primary fw-semibold">
+                                Create Ticket
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,249 @@
+{% extends 'common/base.html' %}
+
+{% block title %}View Ticket{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- ================= TICKET DETAILS ================= -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between">
+            <h5>{{ ticket.ticket_id }} - {{ ticket.title }}</h5>
+
+            <span class="badge 
+                {% if ticket.status == 'OPEN' %}bg-secondary
+                {% elif ticket.status == 'IN_PROGRESS' %}bg-primary
+                {% elif ticket.status == 'TESTING' %}bg-info
+                {% elif ticket.status == 'CLOSED' %}bg-success
+                {% elif ticket.status == 'REOPENED' %}bg-warning
+                {% elif ticket.status == 'CANCELLED' %}bg-dark
+                {% endif %}">
+                {{ ticket.get_status_display }}
+            </span>
+        </div>
+
+        <p class="mt-2">{{ ticket.description }}</p>
+
+        <!-- BASIC INFO -->
+        <div class="row">
+            <div class="col-md-3"><b>Project:</b> {{ ticket.project.name }}</div>
+
+            <div class="col-md-2">
+                <b>Priority:</b>
+                <span class="badge 
+                    {% if ticket.priority == 'LOW' %}bg-success
+                    {% elif ticket.priority == 'MEDIUM' %}bg-warning
+                    {% elif ticket.priority == 'HIGH' %}bg-danger
+                    {% endif %}">
+                    {{ ticket.get_priority_display }}
+                </span>
+            </div>
+
+            <div class="col-md-2"><b>Type:</b> {{ ticket.get_type_display }}</div>
+
+            <div class="col-md-2">
+                <b>Assigned:</b>
+                {% if ticket.assigned_to %}
+                    {% if ticket.assigned_to.first_name %}
+                        {{ ticket.assigned_to.first_name }} {{ ticket.assigned_to.last_name }}
+                    {% else %}
+                        {{ ticket.assigned_to.username }}
+                    {% endif %}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+
+            <div class="col-md-3"><b>Created:</b> {{ ticket.created_at|date:"d M Y" }}</div>
+        </div>
+
+        <!-- DATES + STATUS -->
+        <div class="row mt-3">
+
+            <div class="col-md-3">
+                <b>Expected Due:</b>
+                {% if ticket.expected_due_date %}
+                    {{ ticket.expected_due_date|date:"d M Y H:i" }}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+
+            <div class="col-md-3">
+                <b>Completed On:</b>
+                {% if ticket.due_date %}
+                    {{ ticket.due_date|date:"d M Y H:i" }}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+
+            <div class="col-md-3">
+                <b>Progress Status:</b>
+                {% if ticket.is_overdue %}
+                    <span class="text-danger fw-bold">Overdue</span>
+                {% else %}
+                    <span class="text-success">On Time</span>
+                {% endif %}
+            </div>
+
+            <div class="col-md-3">
+                <b>Delay:</b>
+
+                {% if ticket.due_date and ticket.expected_due_date %}
+                    {% if ticket.due_date > ticket.expected_due_date %}
+                        <span class="text-danger">
+                            Delayed by {{ ticket.due_date|timesince:ticket.expected_due_date }}
+                        </span>
+                    {% else %}
+                        <span class="text-success">No Delay</span>
+                    {% endif %}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= ACTION BUTTONS ================= -->
+<div class="mb-3">
+    <a href="{% url 'edit_ticket' ticket.ticket_id %}"
+       class="btn btn-outline-secondary {% if ticket.status != 'OPEN' %}disabled{% endif %}">
+        Edit
+    </a>
+
+    <a href="{% url 'cancel_ticket' ticket.ticket_id %}"
+        class="btn btn-outline-danger {% if ticket.status != 'OPEN' %}disabled{% endif %}"
+        onclick="return confirm('Are you sure you want to cancel this ticket?');">
+        Cancel
+    </a>
+
+    <a href="{% url 'reopen_ticket' ticket.ticket_id %}"
+       class="btn btn-outline-warning {% if ticket.status != 'CLOSED' %}disabled{% endif %}">
+        Reopen
+    </a>
+</div>
+
+{% if ticket.assigned_to %}
+
+<!-- ================= COMMENTS ================= -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header"><b>Comments</b></div>
+
+    <div class="card-body" style="max-height: 220px; overflow-y: auto;">
+        {% for comment in comments %}
+        <div class="mb-2">
+            <b>
+                {% if comment.user.first_name %}
+                    {{ comment.user.first_name }} {{ comment.user.last_name }}
+                {% else %}
+                    {{ comment.user.username }}
+                {% endif %}
+            </b>
+            <small class="text-muted">{{ comment.created_at|date:"d M Y H:i" }}</small>
+
+            <div class="border rounded p-2 mt-1">
+                {{ comment.comment_text }}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No comments yet</p>
+        {% endfor %}
+    </div>
+
+    {% if request.user == ticket.created_by or request.user == ticket.assigned_to %}
+    <div class="card-footer">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <textarea name="comment" class="form-control" rows="2"
+                    placeholder="Write a comment..."></textarea>
+                <button class="btn btn-primary">Send</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ================= ATTACHMENTS ================= -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header"><b>Attachments</b></div>
+
+    <div class="card-body" style="max-height: 180px; overflow-y: auto;">
+        {% for file in attachments %}
+        <div class="mb-2">
+            <a href="{{ file.file.url }}" target="_blank">
+                {{ file.file.name }}
+            </a>
+            <br>
+            <small class="text-muted">
+                Uploaded by 
+                {% if file.uploaded_by.first_name %}
+                    {{ file.uploaded_by.first_name }} {{ file.uploaded_by.last_name }}
+                {% else %}
+                    {{ file.uploaded_by.username }}
+                {% endif %}
+                on {{ file.created_at|date:"d M Y H:i" }}
+            </small>
+        </div>
+        {% empty %}
+        <p class="text-muted">No attachments</p>
+        {% endfor %}
+    </div>
+
+    {% if request.user == ticket.created_by or request.user == ticket.assigned_to %}
+    <div class="card-footer">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <input type="file" name="file" class="form-control">
+                <button class="btn btn-success">Upload</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% endif %}
+
+<!-- ================= HISTORY ================= -->
+<div class="card shadow-sm">
+    <div class="card-header"><b>History</b></div>
+
+    <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+        {% for h in history %}
+        <div class="mb-2">
+            <b>{{ h.get_action_display }}</b>
+
+            <small class="text-muted">
+                by 
+                {% if h.performed_by.first_name %}
+                    {{ h.performed_by.first_name }} {{ h.performed_by.last_name }}
+                {% else %}
+                    {{ h.performed_by.username }}
+                {% endif %}
+                on {{ h.timestamp|date:"d M Y H:i" }}
+            </small>
+
+            {% if h.new_value %}
+            <div class="text-muted">
+                {{ h.new_value }}
+            </div>
+            {% endif %}
+        </div>
+        <hr>
+        {% empty %}
+        <p class="text-muted">No history available</p>
+        {% endfor %}
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

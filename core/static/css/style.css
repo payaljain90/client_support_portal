@@ -1,0 +1,50 @@
+body.auth-body {
+    background-color: #f5f7fb;
+}
+
+/* Left panel */
+.auth-left {
+    background: linear-gradient(135deg, #4e73df, #224abe);
+}
+
+/* Card */
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 12px;
+}
+
+/* Input focus */
+.form-control:focus {
+    box-shadow: none;
+    border-color: #4e73df;
+}
+
+/* Button */
+.btn-primary {
+    background-color: #4e73df;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #2e59d9;
+}
+.menu-item {
+    display: block;
+    padding: 10px 15px;
+    border-radius: 6px;
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: 0.3s;
+    font-size: 15px;
+}
+
+.menu-item:hover {
+    background-color: #334155;
+    color: white;
+}
+
+.menu-item.active {
+    background-color: #2563eb;
+    color: white;
+}

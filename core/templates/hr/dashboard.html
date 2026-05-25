@@ -1,0 +1,110 @@
+{% extends 'common/base.html' %}
+{% block title %}HR Dashboard{% endblock %}
+
+{% block content %}
+
+<h4 class="mb-4">HR Dashboard</h4>
+
+
+<!-- TODAY GLANCE -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h5>Today's Glance</h5>
+
+    <div class="row text-center mt-3">
+
+        <div class="col">
+            <h4>{{ today_users }}</h4>
+            <small>New Users</small>
+        </div>
+
+        <div class="col">
+            <h4>{{ today_updated }}</h4>
+            <small>Updated Profiles</small>
+        </div>
+
+        <div class="col">
+            <h4>{{ today_deactivated }}</h4>
+            <small>Deactivated</small>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- TOP STATS -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Users</h6>
+            <h3>{{ total_users }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Active</h6>
+            <h3 class="text-success">{{ active_users }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Inactive</h6>
+            <h3 class="text-danger">{{ inactive_users }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>New (7 Days)</h6>
+            <h3 class="text-primary">{{ new_users }}</h3>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ROLE DISTRIBUTION -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h5>Users by Role</h5>
+
+    <div class="row text-center mt-3">
+        {% for r in role_counts %}
+        <div class="col">
+            <h4>{{ r.count }}</h4>
+            <small>{{ r.role }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- RECENT USERS -->
+<div class="card p-3 shadow-sm">
+    <h5>Recent Users</h5>
+
+    <table class="table mt-3">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for u in recent_users %}
+            <tr>
+                <td>{{ u.first_name }} {{ u.last_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.profile.role }}</td>
+                <td>{{ u.date_joined|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'common/base.html' %}
+{% block title %}User Details{% endblock %}
+
+{% block content %}
+
+<div class="card p-4 shadow-sm" style="max-width:900px; margin:auto;">
+
+    <h4>User Details</h4>
+
+    <hr>
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <p><b>Name:</b> {{ user_obj.first_name }} {{ user_obj.last_name }}</p>
+            <p><b>Email:</b> {{ user_obj.email }}</p>
+            <p><b>Phone:</b> {{ profile.phone }}</p>
+            <p><b>Role:</b> {{ profile.role }}</p>
+        </div>
+
+        <div class="col-md-6">
+            <p><b>Status:</b>
+                {% if user_obj.is_active %}
+                    <span class="text-success">Active</span>
+                {% else %}
+                    <span class="text-danger">Inactive</span>
+                {% endif %}
+            </p>
+
+            <p><b>Joined:</b> {{ user_obj.date_joined|date:"d M Y H:i" }}</p>
+            <p><b>Last Login:</b> {{ user_obj.last_login|date:"d M Y H:i" }}</p>
+        </div>
+
+    </div>
+
+    {% if profile.role != 'CLIENT' %}
+    <hr>
+
+    <h5>Professional Info</h5>
+
+    <p><b>Designation:</b> {{ profile.designation }}</p>
+    <p><b>Experience:</b> {{ profile.experience_years }} years</p>
+
+    <p><b>Skills:</b>
+        {% for s in profile.skills.all %}
+            <span class="badge bg-primary">{{ s.name }}</span>
+        {% endfor %}
+    </p>
+    {% endif %}
+
+    <hr>
+
+    <h5>History</h5>
+
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Old</th>
+                <th>New</th>
+                <th>By</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for h in history %}
+            <tr>
+                <td>{{ h.action }}</td>
+                <td>{{ h.old_value }}</td>
+                <td>{{ h.new_value }}</td>
+                <td>{{ h.performed_by }}</td>
+                <td>{{ h.created_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">No history found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="text-end mt-3">
+        <a href="{% url 'hr_all_users' %}" class="btn btn-secondary">Back</a>
+    </div>
+
+</div>
+
+{% endblock %}

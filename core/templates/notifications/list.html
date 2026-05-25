@@ -1,0 +1,30 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<h4>Notifications</h4>
+
+<div class="card">
+    <div class="card-body">
+
+        {% for n in notifications %}
+            <div class="border-bottom pb-2 mb-2 d-flex justify-content-between">
+                <div>
+                    <p class="mb-1">{{ n.message }}</p>
+                    <small class="text-muted">{{ n.created_at }}</small>
+                </div>
+
+                {% if not n.is_read %}
+                    <span class="badge bg-danger">New</span>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>No notifications</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

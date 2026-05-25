@@ -1,0 +1,189 @@
+{% extends 'common/base.html' %}
+
+{% block title %}Developer Analytics{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h3 class="mb-4 text-center">Developer Analytics</h3>
+
+    <!-- FILTER BAR -->
+    <form method="get" class="row mb-4 g-2 justify-content-center align-items-end">
+        <div class="col-auto">
+            <label class="form-label">Time Range</label>
+            <select name="range" class="form-select" id="rangeSelect">
+                <option value="7days" {% if range_option == '7days' %}selected{% endif %}>Last 7 Days</option>
+                <option value="30days" {% if range_option == '30days' %}selected{% endif %}>Last 30 Days</option>
+                <option value="4weeks" {% if range_option == '4weeks' %}selected{% endif %}>Last 4 Weeks</option>
+                <option value="custom" {% if range_option == 'custom' %}selected{% endif %}>Custom</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control" id="startDate" {% if range_option != 'custom' %}disabled{% endif %}>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control" id="endDate" {% if range_option != 'custom' %}disabled{% endif %}>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </div>
+    </form>
+
+    <script>
+        const rangeSelect = document.getElementById('rangeSelect');
+        const startInput = document.getElementById('startDate');
+        const endInput = document.getElementById('endDate');
+
+        rangeSelect.addEventListener('change', function() {
+            if(this.value === 'custom') {
+                startInput.disabled = false;
+                endInput.disabled = false;
+            } else {
+                startInput.disabled = true;
+                endInput.disabled = true;
+            }
+        });
+    </script>
+
+    <!-- SUMMARY WIDGETS -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-2">
+            <div class="card text-bg-primary p-3">
+                <h5>Total Tickets</h5>
+                <h2>{{ total_tickets }}</h2>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-bg-success p-3">
+                <h5>Resolved Tickets</h5>
+                <h2>{{ resolved_tickets_count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-bg-warning p-3">
+                <h5>Pending Tickets</h5>
+                <h2>{{ pending_by_priority|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-bg-danger p-3">
+                <h5>Overdue Tickets</h5>
+                <h2>{{ overdue_tickets_count }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-bg-info p-3">
+                <h5>Avg Resolution Time (days)</h5>
+                <h2>{{ avg_resolution_time|default:0|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5>Tickets Resolved per Week</h5>
+                <canvas id="ticketsChart" height="250"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5>Comments Trend per Week</h5>
+                <canvas id="commentsChart" height="250"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5>Pending Tickets by Priority</h5>
+                <canvas id="priorityChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5>Tickets by Status</h5>
+                <canvas id="statusChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Embed JSON data safely -->
+{{ tickets_per_week|json_script:"ticketsChartData" }}
+{{ comments_per_week|json_script:"commentsChartData" }}
+{{ pending_by_priority|json_script:"priorityChartData" }}
+{{ tickets_status|json_script:"statusChartData" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ticketsData = JSON.parse(document.getElementById('ticketsChartData').textContent);
+const commentsData = JSON.parse(document.getElementById('commentsChartData').textContent);
+const priorityData = JSON.parse(document.getElementById('priorityChartData').textContent);
+const statusData = JSON.parse(document.getElementById('statusChartData').textContent);
+
+// Tickets Resolved Chart
+new Chart(document.getElementById('ticketsChart'), {
+    type: 'bar',
+    data: {
+        labels: ticketsData.map(x => x.week_start),
+        datasets: [{ 
+            label: 'Tickets Resolved', 
+            data: ticketsData.map(x => x.count), 
+            backgroundColor: 'rgba(54,162,235,0.6)',
+            borderColor: 'rgba(54,162,235,1)',
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+
+// Comments Trend Chart
+new Chart(document.getElementById('commentsChart'), {
+    type: 'line',
+    data: {
+        labels: commentsData.map(x => x.week_start),
+        datasets: [{
+            label: 'Comments Added',
+            data: commentsData.map(x => x.count),
+            backgroundColor: 'rgba(255,206,86,0.2)',
+            borderColor: 'rgba(255,206,86,1)',
+            fill: true,
+            tension: 0.3
+        }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+
+// Pending Tickets by Priority (donut)
+new Chart(document.getElementById('priorityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: priorityData.map(x => x.priority),
+        datasets: [{
+            data: priorityData.map(x => x.count),
+            backgroundColor: ['rgba(255,99,132,0.6)','rgba(255,159,64,0.6)','rgba(255,205,86,0.6)','rgba(75,192,192,0.6)'],
+            borderColor: ['rgba(255,99,132,1)','rgba(255,159,64,1)','rgba(255,205,86,1)','rgba(75,192,192,1)'],
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Tickets by Status (donut)
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: statusData.map(x => x.status),
+        datasets: [{
+            data: statusData.map(x => x.count),
+            backgroundColor: ['rgba(54,162,235,0.6)','rgba(255,206,86,0.6)','rgba(75,192,192,0.6)','rgba(255,99,132,0.6)'],
+            borderColor: ['rgba(54,162,235,1)','rgba(255,206,86,1)','rgba(75,192,192,1)','rgba(255,99,132,1)'],
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

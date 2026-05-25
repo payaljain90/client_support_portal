@@ -1,0 +1,203 @@
+{% extends 'common/base.html' %}
+
+{% block title %}My Projects{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h4 class="mb-3">My Projects</h4>
+
+    <!-- ================= FILTER SECTION ================= -->
+    <form method="GET" class="mb-3">
+
+        <!-- ===== ROW 1 : ALL FILTERS ===== -->
+        <div class="row g-2 align-items-end">
+
+            <!-- SEARCH -->
+            <div class="col-md">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" value="{{ request.GET.search }}"
+                       class="form-control" placeholder="Project name / code">
+            </div>
+
+            <!-- STATUS -->
+            <div class="col-md">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">
+                    <option value="">All</option>
+                    <option value="NOT_STARTED" {% if request.GET.status == "NOT_STARTED" %}selected{% endif %}>Not Started</option>
+                    <option value="ACTIVE" {% if request.GET.status == "ACTIVE" %}selected{% endif %}>Active</option>
+                    <option value="ON_HOLD" {% if request.GET.status == "ON_HOLD" %}selected{% endif %}>On Hold</option>
+                    <option value="COMPLETED" {% if request.GET.status == "COMPLETED" %}selected{% endif %}>Completed</option>
+                    <option value="CANCELLED" {% if request.GET.status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+
+            <!-- PHASE -->
+            <div class="col-md">
+                <label class="form-label">Phase</label>
+                <select name="phase" class="form-control">
+                    <option value="">All</option>
+                    <option value="PLANNING" {% if request.GET.phase == "PLANNING" %}selected{% endif %}>Planning</option>
+                    <option value="DESIGN" {% if request.GET.phase == "DESIGN" %}selected{% endif %}>Design</option>
+                    <option value="DEVELOPMENT" {% if request.GET.phase == "DEVELOPMENT" %}selected{% endif %}>Development</option>
+                    <option value="TESTING" {% if request.GET.phase == "TESTING" %}selected{% endif %}>Testing</option>
+                    <option value="DEPLOYMENT" {% if request.GET.phase == "DEPLOYMENT" %}selected{% endif %}>Deployment</option>
+                    <option value="MAINTENANCE" {% if request.GET.phase == "MAINTENANCE" %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+
+            <!-- FROM DATE -->
+            <div class="col-md">
+                <label class="form-label">From</label>
+                <input type="date" name="from_date"
+                       value="{{ request.GET.from_date }}"
+                       class="form-control">
+            </div>
+
+            <!-- TO DATE -->
+            <div class="col-md">
+                <label class="form-label">To</label>
+                <input type="date" name="to_date"
+                       value="{{ request.GET.to_date }}"
+                       class="form-control">
+            </div>
+
+        </div>
+
+        <!-- ===== ROW 2 : BUTTONS CENTER ===== -->
+        <div class="text-center mt-3 d-flex justify-content-center gap-2">
+
+            <button class="btn btn-primary px-4">
+                <i class="bi bi-funnel"></i> Apply Filters
+            </button>
+
+            <a href="{% url 'projects_lists' %}" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-x-circle"></i> Reset
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- ================= TABLE ================= -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Phase</th>
+                        <th>Start</th>
+                        <th>Expected End</th>
+                        <th>Actual End</th>
+                        <th>Delay</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+
+                        <td>{{ project.project_code }}</td>
+                        <td>{{ project.name }}</td>
+
+                        <!-- STATUS -->
+                        <td>
+                            <span class="badge
+                                {% if project.status == 'NOT_STARTED' %}bg-secondary
+                                {% elif project.status == 'ACTIVE' %}bg-primary
+                                {% elif project.status == 'ON_HOLD' %}bg-warning
+                                {% elif project.status == 'COMPLETED' %}bg-success
+                                {% elif project.status == 'CANCELLED' %}bg-danger
+                                {% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>{{ project.get_phase_display }}</td>
+
+                        <td>{{ project.start_date|date:"d M Y" }}</td>
+                        <td>{{ project.predicted_end_date|date:"d M Y" }}</td>
+                        <td>{{ project.actual_end_date|date:"d M Y" }}</td>
+
+                        <!-- DELAY -->
+                        <td>
+                            {% if project.is_delayed %}
+                                <span class="badge bg-danger">Delayed</span>
+                            {% else %}
+                                <span class="badge bg-success">On Time</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td>
+
+                            <a href="{% url 'project_detail' project.id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+
+                            <a href="{% url 'create_ticket' %}?project_id={{ project.id }}"
+                               class="btn btn-sm btn-outline-success">
+                                Raise Ticket
+                            </a>
+
+                            <a href="{% url 'created_tickets' %}?project={{ project.id }}"
+                               class="btn btn-sm btn-outline-dark">
+                                Tickets
+                            </a>
+
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">
+                            No projects found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- ================= PAGINATION ================= -->
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+
+            {% if projects.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ projects.previous_page_number }}&{{ request.GET.urlencode }}">
+                    Prev
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ projects.number }}</span>
+            </li>
+
+            {% if projects.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ projects.next_page_number }}&{{ request.GET.urlencode }}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+
+</div>
+
+{% endblock %}

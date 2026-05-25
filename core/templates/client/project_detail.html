@@ -1,0 +1,173 @@
+{% extends 'common/base.html' %}
+{% block title %}Project Details{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- ================= HEADER ================= -->
+<div class="d-flex justify-content-between align-items-start mb-3">
+
+    <div>
+        <h4>{{ project.name }} - <small class="text-muted">{{ project.project_code }}</small></h4>
+
+        <span class="badge bg-primary">{{ project.get_status_display }}</span>
+        <span class="badge bg-secondary">{{ project.get_phase_display }}</span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'create_ticket' %}?project_id={{ project.id }}"
+           class="btn btn-success btn-sm">
+            + Create Ticket
+        </a>
+
+        <a href="{% url 'created_tickets' %}?project={{ project.id }}"
+           class="btn btn-outline-dark btn-sm">
+            View Tickets
+        </a>
+    </div>
+
+</div>
+
+<!-- ================= BASIC INFO ================= -->
+<div class="card mb-3">
+    <div class="card-body">
+        <p>{{ project.description }}</p>
+
+        <div class="row">
+            <div class="col-md-4"><b>Budget:</b> ₹{{ project.budget|default:"-" }}</div>
+            <div class="col-md-4"><b>Client:</b> {{ project.client.first_name }} {{ project.client.last_name }}</div>
+            <div class="col-md-4"><b>Phase:</b> {{ project.get_phase_display }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= PROGRESS ================= -->
+<div class="card mb-3">
+    <div class="card-header"><b>Project Progress</b></div>
+
+    <div class="card-body">
+
+        <!-- FINAL PROGRESS -->
+        <div class="progress mb-2" style="height: 22px;">
+            <div class="progress-bar bg-success"
+                 style="width: {{ progress|default:0 }}%;">
+                {{ progress|default:0 }}%
+            </div>
+        </div>
+
+        <!-- BREAKDOWN -->
+        <div class="row text-center mt-3">
+
+            <div class="col-md-6">
+                <h6>Project Work</h6>
+                <h5>{{ phase_progress_percent }}%</h5>
+                <small class="text-muted">Phase-based completion</small>
+            </div>
+
+            <div class="col-md-6">
+                <h6>Tickets Work</h6>
+                <h5>{{ ticket_progress_percent }}%</h5>
+                <small class="text-muted">Client requests completion</small>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <small class="text-muted">
+             Overall progress based on project completion and client requests
+        </small>
+
+    </div>
+</div>
+
+<!-- ================= TIMELINE ================= -->
+<div class="card mb-3">
+    <div class="card-header"><b>Timeline</b></div>
+
+    <div class="card-body row">
+
+        <div class="col-md-4"><b>Start:</b><br>{{ start|default:"-" }}</div>
+        <div class="col-md-4"><b>Expected:</b><br>{{ expected|default:"-" }}</div>
+        <div class="col-md-4"><b>Actual:</b><br>{{ actual|default:"-" }}</div>
+
+    </div>
+</div>
+
+<!-- ================= DELAY INFO ================= -->
+{% if delay_reason or status_note %}
+<div class="card mb-3">
+    <div class="card-body">
+
+        {% if delay_reason %}
+        <p><b>Delay Reason:</b> {{ delay_reason }}</p>
+        {% endif %}
+
+        {% if status_note %}
+        <p><b>Status Note:</b> {{ status_note }}</p>
+        {% endif %}
+
+    </div>
+</div>
+{% endif %}
+
+<!-- ================= TICKETS ================= -->
+<div class="card mb-3">
+    <div class="card-header"><b>Requests (Tickets)</b></div>
+
+    <div class="card-body row text-center">
+
+        <div class="col-md-3"><h5>{{ total_tickets }}</h5><small>Total</small></div>
+        <div class="col-md-3 text-warning"><h5>{{ open_tickets }}</h5><small>Open</small></div>
+        <div class="col-md-3 text-primary"><h5>{{ in_progress_tickets }}</h5><small>In Progress</small></div>
+        <div class="col-md-3 text-success"><h5>{{ closed_tickets }}</h5><small>Closed</small></div>
+
+    </div>
+</div>
+
+<!-- ================= PM ================= -->
+<div class="card mb-3">
+    <div class="card-header"><b>Project Manager</b></div>
+
+    <div class="card-body">
+
+        {% if pm %}
+            <b>{{ pm.first_name }} {{ pm.last_name }}</b><br>
+            <small>{{ pm.email }}</small><br>
+            <small>{{ pm.profile.phone }}</small>
+        {% else %}
+            <p class="text-muted">Not assigned</p>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- ================= HISTORY ================= -->
+<div class="card mb-3">
+    <div class="card-header"><b>Project History</b></div>
+
+    <div class="card-body" style="max-height:250px; overflow:auto;">
+
+        {% for h in history %}
+            <div class="mb-2">
+                <b>{{ h.get_action_display }}</b><br>
+
+                <small>
+                    {{ h.performed_by.first_name }} {{ h.performed_by.last_name }}
+                    ({{ h.performed_by.profile.role }})
+                </small><br>
+
+                <small class="text-muted">{{ h.timestamp|date:"d M Y H:i" }}</small>
+            </div>
+            <hr>
+        {% empty %}
+            <p class="text-muted">No history available</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

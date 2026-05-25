@@ -1,0 +1,164 @@
+{% extends 'common/base.html' %}
+{% block title %}Add Members{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="text-center mb-4">
+        <h3 class="fw-bold">Add Members</h3>
+
+        <div class="mt-2">
+            <span class="badge bg-primary fs-6">
+                {{ project.project_code }}
+            </span>
+            <span class="ms-2 fs-5">
+                {{ project.name }}
+            </span>
+        </div>
+    </div>
+
+    <!-- CENTER WRAPPER -->
+    <div class="d-flex justify-content-center">
+
+        <div class="row w-100 align-items-stretch" style="max-width: 1100px;">
+
+            <!-- LEFT: FORM -->
+            <div class="col-md-6 mb-3">
+
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <strong>Add Member to {{ project.name }}</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- ROLE -->
+                            <div class="mb-3">
+                                <label class="form-label">Select Role</label>
+                                <select id="roleSelect" name="role" class="form-select" onchange="filterUsers()" required>
+                                    <option value="">-- Select Role --</option>
+                                    <option value="DEVELOPER">Developer</option>
+                                    <option value="TESTER">Tester</option>
+                                </select>
+                            </div>
+
+                            <!-- USER -->
+                            <div class="mb-3">
+                                <label class="form-label">Select User</label>
+                                <select name="user_id" id="userDropdown" class="form-select" required>
+                                    <option value="">-- Select User --</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-plus-circle me-1"></i> Add Member
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: CURRENT TEAM -->
+            <div class="col-md-6 mb-3">
+
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-dark text-white">
+                        Current Team → {{ project.name }}
+                    </div>
+
+                    <div class="card-body">
+
+                        {% if project.memberships.all %}
+
+                            <ul class="list-group">
+
+                                {% for m in project.memberships.all %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <strong>
+                                            {{ m.user.first_name }} {{ m.user.last_name }}
+                                        </strong>
+                                        <br>
+
+                                        <small class="text-muted">
+                                            {{ m.role }}
+                                            {% if m.user.profile.designation %}
+                                                - {{ m.user.profile.designation }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+
+                                </li>
+                                {% endfor %}
+
+                            </ul>
+
+                        {% else %}
+                            <p class="text-muted text-center mt-3">
+                                No members assigned yet
+                            </p>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const developers = [
+        {% for d in developers %}
+            {
+                id: "{{ d.id }}",
+                name: "{{ d.first_name }} {{ d.last_name }}",
+                designation: "{{ d.profile.designation|default:'' }}"
+            }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const testers = [
+        {% for t in testers %}
+            {
+                id: "{{ t.id }}",
+                name: "{{ t.first_name }} {{ t.last_name }}",
+                designation: "{{ t.profile.designation|default:'' }}"
+            }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    function filterUsers() {
+        const role = document.getElementById("roleSelect").value;
+        const dropdown = document.getElementById("userDropdown");
+
+        dropdown.innerHTML = '<option value="">-- Select User --</option>';
+
+        let users = [];
+
+        if (role === "DEVELOPER") users = developers;
+        if (role === "TESTER") users = testers;
+
+        users.forEach(user => {
+            let option = document.createElement("option");
+            option.value = user.id;
+
+            option.text = `${user.name}${user.designation ? " (" + user.designation + ")" : ""}`;
+
+            dropdown.appendChild(option);
+        });
+    }
+</script>
+
+{% endblock %}

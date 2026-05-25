@@ -1,0 +1,142 @@
+{% extends 'common/base.html' %}
+{% block title %}PM Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+<!-- ================= HEADER ================= -->
+<div class="mb-4">
+    <h4 class="fw-bold">Project Manager Dashboard</h4>
+    <small class="text-muted">Monitor projects, team & risks</small>
+</div>
+
+<!-- ================= TODAY ================= -->
+<h5 class="mb-3">Today's Overview</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Created Today</h6>
+            <h4>{{ created_today }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Completed Today</h6>
+            <h4 class="text-success">{{ completed_today }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Due Today</h6>
+            <h4 class="text-warning">{{ due_today_count }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 text-center shadow-sm">
+            <h6>Overdue</h6>
+            <h4 class="text-danger">{{ overdue_count }}</h4>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= PROJECT SUMMARY ================= -->
+<h5 class="mb-3">Project Summary</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Total</h6><h4>{{ total_projects }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Active</h6><h4 class="text-success">{{ active_projects }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Completed</h6><h4 class="text-primary">{{ completed_projects }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>On Hold</h6><h4 class="text-warning">{{ on_hold_projects }}</h4></div></div>
+
+</div>
+
+<!-- ================= TICKET SUMMARY ================= -->
+<h5 class="mb-3">Ticket Summary</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Total</h6><h4>{{ total_tickets }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Open</h6><h4 class="text-danger">{{ open_tickets }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>In Progress</h6><h4 class="text-warning">{{ in_progress }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 text-center shadow-sm"><h6>Closed</h6><h4 class="text-success">{{ closed }}</h4></div></div>
+
+</div>
+
+<!-- ================= TEAM LOAD ================= -->
+<h5 class="mb-3">Team Workload</h5>
+<div class="card mb-4 shadow-sm">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Total Tasks</th>
+                <th>Pending</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in team_load %}
+            <tr>
+                <td>{{ member.assigned_to__first_name }} {{ member.assigned_to__last_name }}</td>
+                <td>{{ member.total }}</td>
+                <td class="text-danger">{{ member.pending }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center">No data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ================= PROJECT HEALTH ================= -->
+<h5 class="mb-3">Project Health</h5>
+<div class="card mb-4 shadow-sm">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Project</th>
+                <th>Total</th>
+                <th>Completed</th>
+                <th>Pending</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in project_health %}
+            <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.total_tickets }}</td>
+                <td class="text-success">{{ p.completed_tickets }}</td>
+                <td class="text-danger">{{ p.pending_tickets }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ================= RECENT ACTIVITY ================= -->
+<h5 class="mb-3">Recent Activity</h5>
+<div class="card shadow-sm">
+    <div class="card-body" style="max-height:300px; overflow-y:auto;">
+
+        {% for log in recent_activity %}
+        <div class="mb-2">
+            <strong>{{ log.ticket.ticket_id }}</strong> - {{ log.action }}
+            <br>
+            <small class="text-muted">
+                {{ log.performed_by.first_name }} {{ log.performed_by.last_name }}
+                • {{ log.timestamp|date:"d M H:i" }}
+            </small>
+        </div>
+        <hr>
+        {% empty %}
+        <p>No activity</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+</div>
+{% endblock %}
